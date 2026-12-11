@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Формування заяв</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.9s ease;
+        }
+
+        .fade-in.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn-animate:hover {
+            transform: scale(1.03);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        #footer_date {
+            transition: box-shadow 0.3s ease;
+        }
+        #footer_date:focus {
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.6);
+        }
+
+        .badge-new{
+            display:inline-block;
+            font-size:12px;
+            font-weight:700;
+            padding:6px 8px;
+            border-radius:12px;
+            background:#ff3b30;
+            color:#fff;
+            box-shadow:0 0 0 rgba(255,59,48,0.6);
+            transform-origin:center;
+            animation:badge-pulse 1.8s infinite;
+            letter-spacing:0.6px;
+            }
+            @keyframes badge-pulse{
+            0%   { transform:scale(1); box-shadow:0 0 0 0 rgba(255,59,48,0.45); }
+            50%  { transform:scale(1.06); box-shadow:0 0 12px 6px rgba(255,59,48,0.12); }
+            100% { transform:scale(1); box-shadow:0 0 0 0 rgba(255,59,48,0.0); }
+        }
+
+        .new-info {
+            width: 25%;
+        }
+
+        @media (max-width: 425px) {
+            .new-info {
+                width: 90%;
+                padding-bottom: 20px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .new-info {
+                width: 30%;
+                /* padding-bottom: 20px; */
+            }
+        }
+        
+    </style>
+</head>
+
+<body class="bg-light">
+
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <!-- <div class="col-md-6 new-info card-footer mt-3">
+                <span class="badge-new">NEW</span> <span style="color: red;">Оновлення:</span> <br>
+                    Внесено зміни до поля «Структурний підрозділ».
+                    Можливі незначні зміщення під час перегляду на мобільних пристроях; у комп’ютерній версії відображення коректне.
+                    Також виправлено баг "відпустка за свій рахунок" можливість вибирати посаду
+            </div> -->
+            <div class="col-12 col-md-8 col-lg-6">
+                <div class="card shadow-sm fade-in" id="form-card">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h4>Форма для генерації заяв</h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">ПІБ</label>
+                                <input type="text" class="form-control" id="name" name="name"
+                                    placeholder="Прізвище Ім’я По батькові" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="start_date" class="form-label">Дата з "наприклад" 20.05.2025 на 5 календарних днів</label>
+                                <input type="text" class="form-control" id="start_date" name="position" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="days" class="form-label">Кількість днів</label>
+                                <input type="number" class="form-control" id="days" name="number"
+                                    placeholder="Наприклад: на 5 календарних днів" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="footer_date" class="form-label">Дата внизу (з ліва від підпису)</label>
+                                <input type="text" class="form-control" id="footer_date" name="date" oninput="formatDate(this)" required>
+                            </div>
+                            <div class="mb-3">
+                            <label for="job_title" class="form-label">Посада</label>
+                                <select class="form-select" id="job_title" name="job_title" required>
+                                    <option value="">-- Виберіть посаду --</option>
+                                    <option value="Координатор вхiдної лiнiї (голосовi канали)">Координатор вхiдної лiнiї (голосовi канали)</option>
+                                    <option value="Керiвник групи">Керiвник групи</option>
+                                    <option value="Старший керiвник групи">Старший керiвник групи</option>
+                                    <option value="Керiвник напрямку">Керiвник напрямку</option>
+                                    <option value="Провідний фахівець">Провідний фахівець</option>
+                                    <option value="Координатор з органiзацiї послуг">Координатор з органiзацiї послуг</option>
+                                    <option value="Координатор вхiдної лiнiї (чат)">Координатор вхiдної лiнiї (чат)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="template" class="form-label">Оберіть шаблон <span style="color: red;">(Обовязково!)</span></label>
+                                <select class="form-select" id="template" name="template" required>
+                                    <option value="template1.docx">Щорічна оплачувана відпустка</option>
+                                    <option value="template2.docx">Відустка за свій рахунок</option>
+                                </select>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success btn-animate">Згенерувати заяву</button>
+                            </div>
+
+                            <!-- <div class="card-footer mt-3">
+                                <span class="badge-new">NEW</span> <span style="color: red;">Оновлення:</span> <br>
+                                    Оновлено поле «Структурний підрозділ».
+                                    На телефоні відображення може трохи зміщуватися — на комп’ютері все коректно.
+                            </div> -->
+
+                            <div class="card-footer text-muted text-center mt-3">
+                                Всі данні захищені і не зберігаються на сервері
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    function formatDate(input) {
+        let value = input.value.replace(/\D/g, '').slice(0, 8);
+        let formatted = '';
+
+        if (value.length >= 2) {
+            formatted += value.slice(0, 2) + '.';
+            if (value.length >= 4) {
+                formatted += value.slice(2, 4) + '.';
+                if (value.length > 4) {
+                    formatted += value.slice(4);
+                }
+            } else {
+                formatted += value.slice(2);
+            }
+        } else {
+            formatted = value;
+        }
+
+        input.value = formatted;
+    }
+
+    // === Автоматичне встановлення сьогоднішньої дати ===
+    window.onload = function () {
+    const today = new Date();
+    const dd = String(today.getDate()).padStart(2, '0');
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const yyyy = today.getFullYear();
+
+    const todayStr = `${dd}.${mm}.${yyyy}`;  // тут backticks!
+
+    const dateInput = document.getElementById('footer_date');
+    if (dateInput) {
+        dateInput.value = todayStr;
+    }
+
+    // додаємо анімацію
+    const formCard = document.getElementById('form-card');
+    if (formCard) {
+        formCard.classList.add('show');
+    }
+};
+</script>
+
+</body>
+
+</html>
